@@ -1,0 +1,27 @@
+[Unit]
+Description=ReviewHub read-only Git bridge
+After=network-online.target
+
+[Service]
+Type=simple
+User=reviewbridge
+Group=reviewgit
+UMask=0077
+ExecStart=/usr/bin/python3 -I /opt/reviewhub/scripts/git-bridge.py --config /etc/reviewhub-bridge/config.json
+StateDirectory=reviewhub-bridge
+StateDirectoryMode=0700
+ReadOnlyPaths=/srv/reviewhub-mirrors
+InaccessiblePaths=-/etc/reviewhub-mirror
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=1G
+TasksMax=48
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

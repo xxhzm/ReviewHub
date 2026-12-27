@@ -1,0 +1,51 @@
+.record-label {
+  display: none;
+}
+/* Read the same table as labelled records when horizontal scrolling would hide actions. */
+@media (max-width: 720px) {
+  .records .el-table__header-wrapper {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+  }
+  .records .el-table__body-wrapper > .el-scrollbar > .el-scrollbar__wrap > .el-scrollbar__view,
+  .records .el-table__body,
+  .records tbody,
+  .records .el-table__row {
+    display: block;
+    width: 100% !important;
+  }
+  .records colgroup {
+    display: none;
+  }
+  .records .el-table__row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .records td.el-table__cell {
+    display: block;
+    padding: 5px 0;
+    border: 0;
+  }
+  .records .cell {
+    display: grid;
+    grid-template-columns: minmax(84px, 31%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+    align-items: baseline;
+  }
+  .records .record-value:only-child {
+    grid-column: 1 / -1;
+  }
+  .records .record-label::before {
+    content: attr(data-label);
+  }
+  .records .record-label {
+    display: block;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .records .el-button.is-link {
+    min-height: 32px;
+  }
+}

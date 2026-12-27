@@ -1,0 +1,82 @@
+{
+  "repository": {
+    "id": 42,
+    "full_name": "team/sample",
+    "default_branch": "main",
+    "permissions": {
+      "admin": true,
+      "push": true
+    },
+    "owner": {
+      "id": 15,
+      "type": "User"
+    }
+  },
+  "push": {
+    "repository": {
+      "id": 42
+    },
+    "sender": {
+      "id": 7
+    },
+    "ref": "refs/heads/topic",
+    "before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "pull": {
+    "repository": {
+      "id": 42
+    },
+    "sender": {
+      "id": 7
+    },
+    "action": "synchronize",
+    "number": 9,
+    "pull_request": {
+      "number": 9,
+      "state": "open",
+      "merged": false,
+      "head": {
+        "ref": "topic",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "base": {
+        "ref": "main",
+        "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "user": {
+        "id": 15,
+        "type": "User"
+      },
+      "commits": 2,
+      "changed_files": 1,
+      "additions": 1,
+      "deletions": 1,
+      "html_url": "https://github.example.org/team/sample/pull/9"
+    }
+  },
+  "comment": {
+    "action": "created",
+    "repository": {
+      "id": 42
+    },
+    "sender": {
+      "id": 7,
+      "type": "User"
+    },
+    "issue": {
+      "number": 9,
+      "pull_request": {
+        "url": "https://github.example.org/api/v3/repos/team/sample/pulls/9"
+      }
+    },
+    "comment": {
+      "id": 987,
+      "user": {
+        "id": 7,
+        "type": "User"
+      },
+      "body": "/reviewhub request"
+    }
+  }
+}

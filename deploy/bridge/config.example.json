@@ -1,0 +1,11 @@
+{
+  "listen": "127.0.0.1",
+  "port": 19090,
+  "token": "",
+  "state_dir": "/var/lib/reviewhub-bridge",
+  "callback_base": "https://review.example.org",
+  "poll_seconds": 5,
+  "repositories": [
+    {"id": 1, "path": "team/example", "git_dir": "/srv/reviewhub-mirrors/example.git", "default_branch": "main"}
+  ]
+}

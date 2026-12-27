@@ -1,0 +1,124 @@
+name: reviewhub
+x-db: &db
+  POSTGRES_DB: ${POSTGRES_DB:-reviewhub}
+  POSTGRES_USER: ${POSTGRES_USER:-reviewhub}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+x-runtime: &runtime
+  image: ${REVIEWHUB_IMAGE:-reviewhub:0.1.0}
+  pull_policy: never
+  restart: unless-stopped
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  stop_grace_period: 100s
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    migrate: {condition: service_completed_successfully}
+  environment:
+    <<: *db
+    APP_PROFILE: prod
+    PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+    HOOK_BASE_URL: ${HOOK_BASE_URL:-}
+    FORGE_ALLOWED_URLS: ${FORGE_ALLOWED_URLS:-}
+    DB_HOST: ${DB_HOST:-postgres}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_POOL_SIZE: ${DB_POOL_SIZE:-16}
+    REDIS_HOST: ${REDIS_HOST:-redis}
+    REDIS_PORT: ${REDIS_PORT:-6379}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:-reviewhub:prod}
+    APP_MASTER_KEY: ${APP_MASTER_KEY:?set APP_MASTER_KEY}
+    SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+    REGISTRATION_MODE: ${REGISTRATION_MODE:-invite}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+    MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+    MODEL_NAME: ${MODEL_NAME:-}
+    MODEL_API_KEY: ${MODEL_API_KEY:-}
+    MODEL_ALLOW_PRIVATE: ${MODEL_ALLOW_PRIVATE:-false}
+    MODEL_ALLOWED_URLS: ${MODEL_ALLOWED_URLS:-}
+    WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+    TASK_TIMEOUT_SECONDS: ${TASK_TIMEOUT_SECONDS:-120}
+    MAX_RETRIES: ${MAX_RETRIES:-3}
+    EXCEPTION_TTL_HOURS: ${EXCEPTION_TTL_HOURS:-24}
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    user: "70:70"
+    restart: unless-stopped
+    environment: *db
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    user: "999:1000"
+    restart: unless-stopped
+    volumes: [redisdata:/data]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - |
+        digest=$$(printf %s "$$REDIS_PASSWORD" | sha256sum | cut -d' ' -f1)
+        umask 077
+        printf 'user default on #%s ~* &* +@all\n' "$$digest" > /tmp/reviewhub.conf
+        exec redis-server /tmp/reviewhub.conf --appendonly yes --maxmemory-policy noeviction
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: ${REVIEWHUB_IMAGE:-reviewhub:0.1.0}
+    build: ./backend
+    pull_policy: never
+    read_only: true
+    cap_drop: [ALL]
+    command: [migrate]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *db
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+  api:
+    <<: *runtime
+    command: [api]
+    healthcheck:
+      test: ["CMD", "reviewhub", "health"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+  worker:
+    <<: *runtime
+    command: [worker]
+  web:
+    image: ${COMPOSE_PROJECT_NAME:-reviewhub}-web:0.1.0
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api: {condition: service_started}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  pgdata:
+  redisdata:

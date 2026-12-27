@@ -1,0 +1,109 @@
+{
+  "push": {
+    "object_kind": "push",
+    "user_id": 4,
+    "project": {
+      "id": 42
+    },
+    "ref": "refs/heads/team/topic",
+    "before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "commits": [
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "total_commits_count": 25
+  },
+  "pull": {
+    "object_kind": "merge_request",
+    "user": {
+      "id": 4
+    },
+    "project": {
+      "id": 42
+    },
+    "object_attributes": {
+      "action": "update",
+      "iid": 9,
+      "source_branch": "team/topic",
+      "target_branch": "main",
+      "last_commit": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  },
+  "comment": {
+    "object_kind": "note",
+    "user": {
+      "id": 7
+    },
+    "project": {
+      "id": 42
+    },
+    "merge_request": {
+      "iid": 9
+    },
+    "object_attributes": {
+      "id": 43,
+      "author_id": 7,
+      "noteable_type": "MergeRequest",
+      "system": false,
+      "action": "create",
+      "note": "/reviewhub request"
+    }
+  },
+  "project": {
+    "id": 42,
+    "path_with_namespace": "lab/sample",
+    "default_branch": "main",
+    "permissions": {
+      "project_access": {
+        "access_level": 40
+      }
+    },
+    "only_allow_merge_if_pipeline_succeeds": true
+  },
+  "mr": {
+    "iid": 9,
+    "id": 75,
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state": "opened",
+    "author": {
+      "id": 4
+    },
+    "source_branch": "team/topic",
+    "target_branch": "main",
+    "web_url": "https://gitlab.example.invalid/lab/sample/-/merge_requests/9",
+    "diff_refs": {
+      "start_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "branch": {
+    "name": "main",
+    "commit": {
+      "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "diff": [
+    {
+      "diff": "diff --git a/demo b/demo\n--- a/demo\n+++ b/demo\n@@ -1 +1 @@\n-before\n+after\n",
+      "new_path": "demo",
+      "old_path": "demo",
+      "too_large": false,
+      "collapsed": false
+    }
+  ],
+  "status": {
+    "id": 44,
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "pending",
+    "author": {
+      "id": 12
+    },
+    "name": "reviewhub/pr-9",
+    "target_url": "https://review.example.invalid",
+    "description": "check"
+  }
+}

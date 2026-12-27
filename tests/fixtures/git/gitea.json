@@ -1,0 +1,54 @@
+{
+  "comment": {
+    "repository": {
+      "id": 1
+    },
+    "action": "created",
+    "sender": {
+      "id": 4
+    },
+    "comment": {
+      "id": 6,
+      "user": {
+        "id": 4
+      },
+      "body": "/reviewhub request"
+    },
+    "issue": {
+      "number": 1,
+      "pull_request": {}
+    },
+    "pull_request": {
+      "number": 1
+    }
+  },
+  "pull": {
+    "repository": {
+      "id": 1
+    },
+    "sender": {
+      "id": 4
+    },
+    "action": "synchronized",
+    "pull_request": {
+      "number": 1,
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ref": "topic"
+      },
+      "base": {
+        "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ref": "main"
+      }
+    }
+  },
+  "status": {
+    "id": 2,
+    "status": "pending",
+    "state": null,
+    "context": "reviewhub/pr-1",
+    "creator": {
+      "id": 1
+    }
+  }
+}

@@ -1,0 +1,15 @@
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!migrations/
+!migrations/*.sql
+!crates/
+!crates/**/Cargo.toml
+!crates/**/build.rs
+!crates/**/src/
+!crates/**/src/**
+**/target
+**/.env*
+**/*.key
+**/*.pem

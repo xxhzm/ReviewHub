@@ -1,0 +1,22 @@
+[Unit]
+Description=Refresh the dedicated example branch mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=reviewmirror
+Group=reviewgit
+UMask=0027
+ExecStart=/opt/reviewhub/scripts/git-mirror-sync.sh https://git.example.org/team/example.git /srv/reviewhub-mirrors/example.git sha1 /etc/reviewhub-mirror/example
+ReadWritePaths=/srv/reviewhub-mirrors
+InaccessiblePaths=-/etc/reviewhub-bridge -/var/lib/reviewhub-bridge
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+TimeoutStartSec=5min
+MemoryMax=1G
+TasksMax=48

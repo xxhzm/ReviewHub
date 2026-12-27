@@ -1,0 +1,10 @@
+*
+!frontend/
+!frontend/**
+!deploy/nginx.conf
+**/node_modules
+**/dist
+**/.env*
+**/.npmrc
+**/test-results
+**/playwright-report

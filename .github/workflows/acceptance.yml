@@ -1,0 +1,29 @@
+name: ReviewHub acceptance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install pinned Rust toolchain and components
+        working-directory: backend
+        run: |
+          channel=$(awk -F'"' '/^channel = / {print $2}' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt,clippy
+      - name: Run acceptance and publish test counts
+        run: bash scripts/test-all.sh

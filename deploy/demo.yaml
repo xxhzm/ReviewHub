@@ -1,0 +1,62 @@
+name: reviewhub-demo
+services:
+  api:
+    environment:
+      APP_PROFILE: demo
+      DEMO_GITEA_PORT: "${GITEA_PORT:-13000}"
+  worker:
+    environment: {APP_PROFILE: demo}
+  web:
+    networks: [default, browser]
+  gitea:
+    networks: [default, browser]
+    profiles: [demo]
+    image: gitea/gitea:1.25.3-rootless@sha256:68362381faad5f237edda9cf2d81a72acb42ec52968ace3da80a1b112ddbd815
+    ports: ["127.0.0.1:${GITEA_PORT:-13000}:3000"]
+    environment:
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__server__ROOT_URL: http://127.0.0.1:${GITEA_PORT:-13000}/
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__webhook__ALLOWED_HOST_LIST: web
+      GITEA__service__DISABLE_REGISTRATION: "false"
+      GITEA__server__OFFLINE_MODE: "true"
+      GITEA__actions__ENABLED: "false"
+    volumes: [giteadata:/var/lib/gitea, giteaconfig:/etc/gitea]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    networks: [default, browser]
+    profiles: [demo]
+    image: axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
+    user: "10001:10001"
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports: ["127.0.0.1:${MAILPIT_PORT:-18025}:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mock-model:
+    profiles: [demo]
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    user: "10001:10001"
+    read_only: true
+    command: ["python", "-B", "/app/mock.py"]
+    volumes: [./deploy/mock.py:/app/mock.py:ro]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  browser: {}
+  default:
+    internal: true
+volumes:
+  giteadata:
+  giteaconfig:
